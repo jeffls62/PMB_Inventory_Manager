@@ -103,7 +103,7 @@ if ($running -and $Unattended) { foreach ($p in $running) { try { Stop-Process -
 elseif ($running) { Warn 'PMB Inventory Manager is open on this computer: close its black window, then press Enter.'; Read-Host | Out-Null }
 New-Item -ItemType Directory -Path $AppDir -Force | Out-Null
 $sameFolder = ((Resolve-Path $Src).Path.TrimEnd('\') -ieq (Resolve-Path $AppDir).Path.TrimEnd('\'))
-foreach ($f in @('beer_manager.py', 'CHANGELOG.md', 'windows\start_laptop_copy.bat', 'docs\PMB_Inventory_Manager_Guide.pdf', 'assets\keg.ico')) {
+foreach ($f in @('beer_manager.py', 'CHANGELOG.md', 'WHATS-NEW.md', 'windows\start_laptop_copy.bat', 'docs\PMB_Inventory_Manager_Guide.pdf', 'assets\keg.ico')) {
     if ($sameFolder) { break }
     $from = Join-Path $Src $f
     if (-not (Test-Path $from)) { continue }

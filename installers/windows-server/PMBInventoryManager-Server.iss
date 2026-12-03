@@ -48,6 +48,7 @@ Name: "tidyold"; Description: "Move old numbered program files (beer_manager-v*.
 Source: "{#Src}\beer_manager.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\assets\keg.ico"; DestDir: "{app}\assets"; Flags: ignoreversion
 Source: "{#Src}\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Src}\WHATS-NEW.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\windows\*.bat"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "{#Src}\windows\tasks\*.xml"; DestDir: "{app}\windows\tasks"; Flags: ignoreversion
 Source: "{#Src}\docs\PMB_Inventory_Manager_Guide.pdf"; DestDir: "{app}\docs"; Flags: ignoreversion skipifsourcedoesntexist

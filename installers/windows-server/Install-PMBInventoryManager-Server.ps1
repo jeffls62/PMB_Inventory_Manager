@@ -171,7 +171,7 @@ $sameFolder = ((Resolve-Path $Src).Path.TrimEnd('\') -ieq (Resolve-Path $Install
 if ($sameFolder) {
     Info 'The program is already in this folder (Setup.exe or a Git checkout): nothing to copy.'
 } else {
-    $files = @('beer_manager.py', 'CHANGELOG.md', 'windows\start_pmb_inventory_manager.bat', 'windows\Backup_PMB_DB_to_Google.bat',
+    $files = @('beer_manager.py', 'CHANGELOG.md', 'WHATS-NEW.md', 'windows\start_pmb_inventory_manager.bat', 'windows\Backup_PMB_DB_to_Google.bat',
                'windows\start_laptop_copy.bat', 'docs\PMB_Inventory_Manager_Guide.pdf')
     foreach ($f in $files) {
         $from = Join-Path $Src $f

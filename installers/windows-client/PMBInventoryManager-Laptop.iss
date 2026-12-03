@@ -43,6 +43,7 @@ WelcomeLabel2=This installs or updates PMB Inventory Manager {#AppVersion} on th
 Source: "{#Src}\beer_manager.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\assets\keg.ico"; DestDir: "{app}\assets"; Flags: ignoreversion
 Source: "{#Src}\CHANGELOG.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Src}\WHATS-NEW.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\windows\start_laptop_copy.bat"; DestDir: "{app}\windows"; Flags: ignoreversion
 Source: "{#Src}\docs\PMB_Inventory_Manager_Guide.pdf"; DestDir: "{app}\docs"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#Src}\installers\windows-client\Install-PMBInventoryManager-Client.ps1"; DestDir: "{app}\installers\windows-client"; Flags: ignoreversion

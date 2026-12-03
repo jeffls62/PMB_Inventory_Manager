@@ -91,6 +91,7 @@ fi
 mkdir -p "$SHARE/app/docs"
 install -m 644 "$SRC/beer_manager.py" "$SHARE/app/beer_manager.py"
 [ -f "$SRC/CHANGELOG.md" ] && install -m 644 "$SRC/CHANGELOG.md" "$SHARE/app/CHANGELOG.md"
+[ -f "$SRC/WHATS-NEW.md" ] && install -m 644 "$SRC/WHATS-NEW.md" "$SHARE/app/WHATS-NEW.md"
 ICON="accessories-calculator"
 if [ -f "$SRC/assets/keg-256.png" ]; then install -m 644 "$SRC/assets/keg-256.png" "$SHARE/app/keg.png"; ICON="$SHARE/app/keg.png"; fi
 [ -f "$SRC/docs/PMB_Inventory_Manager_Guide.pdf" ] && install -m 644 "$SRC/docs/PMB_Inventory_Manager_Guide.pdf" "$SHARE/app/docs/"

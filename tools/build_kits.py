@@ -40,7 +40,7 @@ KITS = {
     "PMB-Server-Windows": {
         "installer": ["installers/windows-server/Install or Update (PMB Server).bat",
                       "installers/windows-server/Install-PMBInventoryManager-Server.ps1"],
-        "app": ["beer_manager.py", "CHANGELOG.md", "windows/start_pmb_inventory_manager.bat",
+        "app": ["beer_manager.py", "CHANGELOG.md", "WHATS-NEW.md", "windows/start_pmb_inventory_manager.bat",
                 "windows/Backup_PMB_DB_to_Google.bat", "windows/start_laptop_copy.bat",
                 "windows/tasks/PMB_Inventory_Manager_Service.xml", "windows/tasks/PMB_Backup_to_Google_Drive.xml", GUIDE,
                 "assets/keg.ico"],
@@ -63,7 +63,7 @@ Running it again from a newer kit is how you update. The guide is app\\{guide}.
     "Laptop-Windows": {
         "installer": ["installers/windows-client/Install or Update (Laptop).bat",
                       "installers/windows-client/Install-PMBInventoryManager-Client.ps1"],
-        "app": ["beer_manager.py", "CHANGELOG.md", "windows/start_laptop_copy.bat", GUIDE, "assets/keg.ico"],
+        "app": ["beer_manager.py", "CHANGELOG.md", "WHATS-NEW.md", "windows/start_laptop_copy.bat", GUIDE, "assets/keg.ico"],
         "readme": """PMB Inventory Manager {v} - kit for a Windows laptop or office computer
 
 Opens a COPY of last night's data from Google Drive (reports, month-end downloads).
@@ -82,7 +82,7 @@ Running it again from a newer kit is how you update. The guide is app\\{guide}.
     },
     "Laptop-Linux": {
         "installer": ["installers/linux/install.sh"],
-        "app": ["beer_manager.py", "CHANGELOG.md", GUIDE, "assets/keg-256.png"],
+        "app": ["beer_manager.py", "CHANGELOG.md", "WHATS-NEW.md", GUIDE, "assets/keg-256.png"],
         "readme": """PMB Inventory Manager {v} - kit for a Linux laptop or desktop
 
 Opens a COPY of last night's data (reports, month-end downloads). Changes made
