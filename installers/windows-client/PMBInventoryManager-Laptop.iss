@@ -55,12 +55,6 @@ Name: "{userprograms}\PMB Inventory Manager guide"; Filename: "{app}\docs\PMB_In
 [Run]
 Filename: "{app}\windows\start_laptop_copy.bat"; WorkingDir: "{localappdata}\PMBInventoryManager"; Description: "Open PMB Inventory Manager (copy) now"; Flags: postinstall shellexec nowait skipifsilent
 
-[InstallDelete]
-; the shortcuts from before v1.0.2, when it was called Keg Inventory Manager
-Type: files; Name: "{userdesktop}\Keg Inventory Manager (copy).lnk"
-Type: files; Name: "{userprograms}\Keg Inventory Manager (copy).lnk"
-Type: files; Name: "{userprograms}\Keg Inventory Manager guide.lnk"
-
 [UninstallDelete]
 Type: files; Name: "{localappdata}\PMBInventoryManager\client_settings.cmd"
 Type: files; Name: "{localappdata}\PMBInventoryManager\laptop_copy.sqlite3"
@@ -76,13 +70,11 @@ function SavedDrive: String;
 var
   Lines: TArrayOfString;
   I: Integer;
-  L, Prefix, F: String;
+  L, Prefix: String;
 begin
   Result := '';
   Prefix := 'set "DRIVE_BACKUPS=';
-  F := ExpandConstant('{localappdata}\PMBInventoryManager\client_settings.cmd');
-  if not FileExists(F) then F := ExpandConstant('{localappdata}\KegInventoryManager\client_settings.cmd');   { before v1.0.2 }
-  if LoadStringsFromFile(F, Lines) then
+  if LoadStringsFromFile(ExpandConstant('{localappdata}\PMBInventoryManager\client_settings.cmd'), Lines) then
     for I := 0 to GetArrayLength(Lines) - 1 do begin
       L := Trim(Lines[I]);
       if (Pos(Uppercase(Prefix), Uppercase(L)) = 1) and (Length(L) > Length(Prefix)) then

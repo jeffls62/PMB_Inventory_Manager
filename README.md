@@ -17,7 +17,7 @@ PMB Inventory Manager reads PourMyBev's nightly backups (every pour, the product
 
 It is one Python file, `beer_manager.py` (Python 3.9+; standard library, plus `openpyxl` for Excel and `tzdata` on Windows). It keeps everything in one SQLite database, `master_beer.sqlite3`. The database is never stored in the repository.
 
-> **Status:** v1.0.0 was the first public release of a program built for one venue's 30-tap wall (the private versions ran to v54). Up to v1.0.1 it was called **Keg Inventory Manager**; the v1.0.2 installers move an older install over (INSTALL.md, A3). It is shared as-is, without support. The business-specific settings were removed. See [Adapting it](#adapting-it) for the defaults you will probably want to change.
+> **Status:** built for one venue's 30-tap wall and shared as-is, without support. The business-specific settings were removed. See [Adapting it](#adapting-it) for the defaults you will probably want to change.
 
 ## Quick start
 

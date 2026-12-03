@@ -104,12 +104,6 @@ Fully by hand (no installer): put the password in `C:\PMB Reports\keg_password.t
 
 ### A3. Upgrading to a new version
 
-**From Keg Inventory Manager (v1.0.1 and earlier):** the program was renamed PMB Inventory Manager in v1.0.2. Run the
-v1.0.2 (or newer) Setup.exe as for any update. It keeps your settings, data folder and password, installs into
-`C:\pmb_inventory_manager`, replaces the task "Keg Management Service" with "PMB Inventory Manager Service", and
-removes the old program folder `C:\keg_inventory_manager`. The laptop and Linux installers likewise keep the backups
-folder setting and remove the old copy and its icons.
-
 **Automatic (v50 and later, once an update channel is set):** new versions are published with
 `python3 tools/publish_release.py <folder>` to a releases repository of your own (only the program, its change list and the
 guide PDF; never data), and each computer is started with `--update-channel <its HTTPS address>` (see README.md).

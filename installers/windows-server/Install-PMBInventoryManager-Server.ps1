@@ -13,8 +13,6 @@
     5. Creates/updates the Task Scheduler tasks "PMB Inventory Manager Service" (at startup)
        and "PMB Backup to Google Drive" (daily 2:00 am).
     6. Starts it, checks the web page answers, tidies the old numbered program files.
-  Before v1.0.2 the program was called Keg Inventory Manager: an install in C:\keg_inventory_manager with the
-  task "Keg Management Service" is moved over (its settings are kept, the old task and program folder removed).
 #>
 param(
     [switch]$Elevated,
@@ -121,12 +119,7 @@ $settings = [ordered]@{
     PORT        = '8586'
     KEEP_ZIPS   = '45'
 }
-$OldDir = 'C:\keg_inventory_manager'     # where it was installed before v1.0.2 (Keg Inventory Manager)
-$OldTask = 'Keg Management Service'
 $siteFile = Join-Path $InstallDir 'site_settings.cmd'
-if (-not (Test-Path $siteFile) -and (Test-Path (Join-Path $OldDir 'site_settings.cmd'))) {
-    $siteFile = Join-Path $OldDir 'site_settings.cmd'      # first install after the rename: keep the old settings
-}
 if (Test-Path $siteFile) {
     foreach ($line in Get-Content $siteFile) {
         if ($line -match '^\s*set\s+"([A-Z_]+)=(.*)"\s*$' -and $settings.Contains($Matches[1])) { $settings[$Matches[1]] = $Matches[2] }
@@ -160,7 +153,7 @@ $DataDir = $settings.DATA_DIR
 
 # ---------------------------------------------------------------- stop a running copy
 Step 'Stopping PMB Inventory Manager if it is running'
-foreach ($name in @('PMB Inventory Manager Service', $OldTask)) {
+foreach ($name in @('PMB Inventory Manager Service')) {
     $t = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
     if ($t -and $t.State -eq 'Running') { Stop-ScheduledTask -TaskName $name; Ok "Stopped task '$name'." }
 }
@@ -241,7 +234,6 @@ Info 'The tasks run whether or not anyone is logged on. They are set to "Do not 
 Info 'so no Windows password is needed (the PourMyBev account can have none). They only use folders'
 Info 'on this computer, which is all PMB Inventory Manager needs.'
 $existing = Get-ScheduledTask -TaskName 'PMB Inventory Manager Service' -ErrorAction SilentlyContinue
-if (-not $existing) { $existing = Get-ScheduledTask -TaskName $OldTask -ErrorAction SilentlyContinue }
 $defaultUser = if ($RunUser) { $RunUser } elseif ($existing -and $existing.Principal.UserId) { $existing.Principal.UserId } else { $env:USERNAME }
 $runUser = Ask 'Windows account the tasks run as (normally PourMyBev)' $defaultUser
 if ($runUser -match '^(NT AUTHORITY\\)?SYSTEM$') { $runUser = 'NT AUTHORITY\SYSTEM' }
@@ -263,10 +255,6 @@ try {
     Register-ScheduledTask -TaskName 'PMB Inventory Manager Service' -Action $act -Trigger $trg -Settings $set `
         -Principal $taskPrincipal -Force | Out-Null
     Ok "Task 'PMB Inventory Manager Service' (at startup, no time limit) is set up."
-    if (Get-ScheduledTask -TaskName $OldTask -ErrorAction SilentlyContinue) {
-        Unregister-ScheduledTask -TaskName $OldTask -Confirm:$false
-        Ok "Removed the old task '$OldTask' (the same job under the name used before v1.0.2)."
-    }
 
     if (AskYes "Set up the 2:00 am task 'PMB Backup to Google Drive' (zips PourMyBev's backup into $($settings.BACKUP_TO))?" (-not $NoBackupTask)) {
         $act2 = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c `"`"$backupBat`" > `"$backupLog`" 2>&1`"" -WorkingDirectory $DataDir
@@ -310,15 +298,6 @@ if ($oldPy -or $oldScripts) {
         if (Test-Path $oldBat) { Remove-Item -Path $oldBat -Force }
         Ok 'Done.'
     }
-}
-
-# ---------------------------------------------------------------- the program folder used before v1.0.2
-if ((Test-Path $OldDir) -and ($OldDir -ine $InstallDir.TrimEnd('\')) -and (Test-Path (Join-Path $OldDir 'beer_manager.py')) -and
-    -not (Get-ChildItem -Path $OldDir -Recurse -Filter '*.sqlite3' -ErrorAction SilentlyContinue)) {
-    Step "Removing the old program folder $OldDir"
-    Info 'It held only the program and its settings (your data folder is not touched); both are now in the new folder.'
-    try { Remove-Item -LiteralPath $OldDir -Recurse -Force -ErrorAction Stop; Ok 'Removed.' }
-    catch { Warn "Could not remove $OldDir ($($_.Exception.Message)); delete it by hand." }
 }
 
 Step 'Finished'

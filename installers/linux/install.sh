@@ -65,12 +65,6 @@ fi
 ok "Python: $PY ($("$PY" -c 'import platform; print(platform.python_version())'))"
 
 mkdir -p "$SHARE" "$CONF_DIR" "$BIN" "$APPS"
-# Before v1.0.2 it was called Keg Inventory Manager: keep that install's settings (the old copy is removed at the end)
-OLD_SHARE="${XDG_DATA_HOME:-$HOME/.local/share}/keg-inventory-manager"
-OLD_CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/keg-inventory-manager"
-if [ ! -f "$CONF" ] && [ -f "$OLD_CONF_DIR/config" ]; then
-  cp "$OLD_CONF_DIR/config" "$CONF" && ok "Kept the settings from the old Keg Inventory Manager install."
-fi
 VENV="$SHARE/venv"
 RUN_PY="$PY"
 if [ -x "$VENV/bin/python" ] || "$PY" -m venv "$VENV" >/dev/null 2>&1; then
@@ -195,13 +189,6 @@ DESK
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APPS" >/dev/null 2>&1 || true
 ok "Menu entry: PMB Inventory Manager (copy)"
 case ":$PATH:" in *":$BIN:"*) ;; *) warn "$BIN is not on your PATH; use the menu entry or the full path above.";; esac
-
-if [ -d "$OLD_SHARE" ] || [ -d "$OLD_CONF_DIR" ] || [ -e "$BIN/keg-inventory-manager" ]; then
-  step "Removing the old Keg Inventory Manager copy"
-  rm -rf "$OLD_SHARE" "$OLD_CONF_DIR"
-  rm -f "$BIN/keg-inventory-manager" "$APPS/keg-inventory-manager.desktop"
-  ok "Removed (it held only the program and last night's copy)."
-fi
 
 step "Finished"
 ok "PMB Inventory Manager ${VERSION:-?} is installed. Start it from the menu or with: pmb-inventory-manager"

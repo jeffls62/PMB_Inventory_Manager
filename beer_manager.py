@@ -5005,7 +5005,6 @@ def update_loop(db_path):
 # v53: the live system on Windows checks its Task Scheduler tasks and re-creates the start-up task
 # ---------------------------------------------------------------------------
 START_TASK = "PMB Inventory Manager Service"   # starts PMB Inventory Manager when the computer starts (made by Setup.exe)
-OLD_START_TASK = "Keg Management Service"      # the same task before v1.0.2 (when it was called Keg Inventory Manager)
 BACKUP_TASK = "PMB Backup to Google Drive"     # 2:00 am zip of PourMyBev's backup (optional in Setup.exe)
 TASKS_LAST = [None]                            # result of the last check (shown in Settings -> Updates)
 NO_TASK_REPAIR = False                         # --no-task-repair
@@ -5047,10 +5046,6 @@ def check_scheduled_tasks(db_path, run=subprocess.run, now=None):
     home = _program_dir()
     bat = os.path.join(home, "windows", "start_pmb_inventory_manager.bat")
     task, log_name = START_TASK, "start_pmb_inventory_manager.log"
-    old_bat = os.path.join(home, "windows", "start_keg_management.bat")
-    if not os.path.exists(bat) and os.path.exists(old_bat):
-        # installed before v1.0.2 and updated in place: keep its own task and start script
-        bat, task, log_name = old_bat, OLD_START_TASK, "start_keg_management.log"
     data_dir = os.path.dirname(os.path.abspath(db_path))
     stamp = f"{now:%Y-%m-%d %H:%M}"
     if not os.path.exists(bat):
@@ -6052,8 +6047,7 @@ def find_guide_pdf():
     here = os.path.dirname(os.path.abspath(__file__))
     for p in (os.path.join(here, "docs", "PMB_Inventory_Manager_Guide.pdf"),
               os.path.join(here, "PMB_Inventory_Manager_Guide.pdf"),
-              os.path.join(os.path.dirname(here), "docs", "PMB_Inventory_Manager_Guide.pdf"),
-              os.path.join(here, "docs", "Keg_Inventory_Manager_Guide.pdf")):   # an install from before v1.0.2
+              os.path.join(os.path.dirname(here), "docs", "PMB_Inventory_Manager_Guide.pdf")):
         if os.path.isfile(p):
             return p
     return None

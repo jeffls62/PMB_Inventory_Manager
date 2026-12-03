@@ -117,11 +117,9 @@ Ok "Copied beer_manager.py ($Version)."
 # ---------------------------------------------------------------- where the backups are
 Step 'Google Drive "PMB Backups" folder'
 $settingsFile = Join-Path $Home_ 'client_settings.cmd'
-$OldHome = Join-Path $env:LOCALAPPDATA 'KegInventoryManager'    # before v1.0.2 (Keg Inventory Manager)
-$readFrom = if (Test-Path $settingsFile) { $settingsFile } else { Join-Path $OldHome 'client_settings.cmd' }
 $settings = [ordered]@{ DRIVE_BACKUPS = ''; PORT = '8586' }
-if (Test-Path $readFrom) {
-    foreach ($line in Get-Content $readFrom) {
+if (Test-Path $settingsFile) {
+    foreach ($line in Get-Content $settingsFile) {
         if ($line -match '^\s*set\s+"([A-Z_]+)=(.*)"\s*$' -and $settings.Contains($Matches[1])) { $settings[$Matches[1]] = $Matches[2] }
     }
 }
@@ -180,18 +178,6 @@ foreach ($p in $places) {
     $lnk.Save()
 }
 if (-not $NoShortcuts) { Ok 'Desktop and Start menu: "PMB Inventory Manager (copy)".' }
-
-# ---------------------------------------------------------------- the copy installed before v1.0.2
-if (Test-Path $OldHome) {
-    Step "Removing the old copy in $OldHome"
-    foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
-        foreach ($n in @('Keg Inventory Manager (copy).lnk', 'Keg Inventory Manager guide.lnk')) {
-            Remove-Item -LiteralPath (Join-Path $p $n) -Force -ErrorAction SilentlyContinue
-        }
-    }
-    try { Remove-Item -LiteralPath $OldHome -Recurse -Force -ErrorAction Stop; Ok 'Removed (it held only the program and last night''s copy).' }
-    catch { Warn "Could not remove $OldHome ($($_.Exception.Message)); delete it by hand." }
-}
 
 Step 'Finished'
 Ok "PMB Inventory Manager $Version is installed for $env:USERNAME."

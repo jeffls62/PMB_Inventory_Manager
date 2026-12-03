@@ -67,7 +67,6 @@ jobs:
           - Linux.run: a Linux computer (a copy of last night's data)
           - Demo-Data.zip: a year of made-up data to try it with, no PourMyBev system needed (README.txt inside)
           The other .zip / .tar.gz kits hold the same installers, for when the .exe/.run can't be used.
-          Before v1.0.2 this program was called Keg Inventory Manager; the v1.0.2+ installers move an older install over.
           Windows shows \"Windows protected your PC\" once (the installers are not signed): More info -> Run anyway.
           Steps: INSTALL.md, or the user guide (Getting Started -> Installing PMB Inventory Manager). Changes: CHANGELOG.md."
           if [ "$(gh release view "$V" --json isDraft -q .isDraft 2>/dev/null)" = "false" ]; then

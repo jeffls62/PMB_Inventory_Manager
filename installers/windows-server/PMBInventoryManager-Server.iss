@@ -22,8 +22,7 @@ AppVersion={#AppVersion}
 AppVerName=PMB Inventory Manager {#AppVersion} (PMB Server)
 AppPublisher=PMB Inventory Manager
 DefaultDirName=C:\pmb_inventory_manager
-; v1.0.2: not the previous folder, so an install in the old C:\keg_inventory_manager moves to the new one
-UsePreviousAppDir=no
+UsePreviousAppDir=yes
 DirExistsWarning=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
@@ -79,19 +78,16 @@ begin
   Result := ExpandConstant('{param:' + Name + '|' + Def + '}');
 end;
 
-{ value of  set "NAME=value"  in site_settings.cmd, or Default. The first install after the rename (v1.0.2) finds
-  the settings in the old folder C:\keg_inventory_manager. }
+{ value of  set "NAME=value"  in site_settings.cmd, or Default }
 function SavedSetting(Name, Def: String): String;
 var
   Lines: TArrayOfString;
   I: Integer;
-  Prefix, L, F: String;
+  Prefix, L: String;
 begin
   Result := Def;
   Prefix := 'set "' + Name + '=';
-  F := AddBackslash(WizardDirValue) + 'site_settings.cmd';
-  if not FileExists(F) then F := 'C:\keg_inventory_manager\site_settings.cmd';
-  if LoadStringsFromFile(F, Lines) then
+  if LoadStringsFromFile(AddBackslash(WizardDirValue) + 'site_settings.cmd', Lines) then
     for I := 0 to GetArrayLength(Lines) - 1 do begin
       L := Trim(Lines[I]);
       if (Pos(Uppercase(Prefix), Uppercase(L)) = 1) and (Length(L) > Length(Prefix)) then

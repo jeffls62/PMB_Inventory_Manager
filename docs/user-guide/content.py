@@ -34,7 +34,7 @@ h2('Names Used in This Guide', 'names')
 blocks([
     ('Introduction', 'Two systems are involved, and both have screens you click on. To keep them apart, this guide always uses these names.'),
     ('Names', [('table', ['Name', 'What It Is'], [
-        ['**PMB Inventory Manager**', 'This application (called Keg Inventory Manager up to v1.0.1): the web page that tracks keg cost, pours, stock and profit. One program file, beer_manager.py, with its own database, master_beer.sqlite3.'],
+        ['**PMB Inventory Manager**', 'This application: the web page that tracks keg cost, pours, stock and profit. One program file, beer_manager.py, with its own database, master_beer.sqlite3.'],
         ['**PMB**', 'PourMyBev, the self-pour system on the taps.'],
         ['**PMB Wall**', 'The PourMyBev screens at the taps. With an admin card they give the keg menus **Configure Valves** (which beer and keg size is on a line) and **Set Keg Levels** (how full the keg is).'],
         ['**PMB Portal**', 'PourMyBev\'s management software on the PMB computer: products, cards, happy hours, and the **Send config update notification to all clients** button.'],
