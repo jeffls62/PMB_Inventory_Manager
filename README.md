@@ -2,6 +2,8 @@
 
 Keg-level cost, inventory and profit tracking for a self-pour tap wall run by the **PourMyBev (PMB)** system.
 
+**[What's new in PMB Inventory Manager](https://claude.ai/artifact/LtW6enRxcr8WmjzC5uCQYn)**: each release's changes, which file to download, and the demo data.
+
 PMB Inventory Manager reads PourMyBev's nightly backups (every pour, the product list, what is on each tap). It combines them with what you enter: keg deliveries and their costs, bottles, swaps, credits and corrections. Everything shows in a web page:
 
 - **The live tap wall:** % left, pour rate, run-out date, spare kegs, cost per ounce, profit.
@@ -32,6 +34,7 @@ To run it as the live system on the PMB computer, with a nightly import, daily d
 | I want to… | Read |
 | --- | --- |
 | Learn to use it: receiving kegs, swaps, reports, Month-End, working away from the venue | [The User Guide (PDF)](docs/PMB_Inventory_Manager_Guide.pdf) |
+| See what's new and which file to download | [What's New page](https://claude.ai/artifact/LtW6enRxcr8WmjzC5uCQYn) |
 | Try it without a PourMyBev system: a year of made-up data | `…-Demo-Data.zip` on each [release](../../releases), or make it yourself: [demo/README.md](demo/README.md) |
 | Install it on the PMB computer or a Windows, macOS or Linux laptop | [INSTALL.md](INSTALL.md) |
 | See what changed in each version | [CHANGELOG.md](CHANGELOG.md) |
