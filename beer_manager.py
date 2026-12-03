@@ -208,7 +208,7 @@ def _safe_tz(name):
 
 LOCAL_TZ = _safe_tz(LOCAL_TZ_NAME)
 PORT = 8586
-APP_VERSION = "v1.0.2"
+APP_VERSION = "v1.0.3"
 API_VERSION = 3          # v54 (Phase 5): /api/trends; v50: update requests added; v49: raised only when a request is added or an answer gains fields (never breaking; see docs/API.md)
 SCHEMA_VERSION = 2       # v54 (Phase 5): alert_dismissals table; v49: database tables/columns this engine knows; stored in app_settings 'schema_version' (only goes up)
 ENGINE_ID = f"{os.getpid()}-{int(time.time())}"   # changes at every start: clients then reload everything
@@ -6404,7 +6404,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <body>
   <header>
     <div>
-      <h1>PMB Inventory Manager (v1.0.2) <span id="mode-pill" class="mode-pill hidden"></span></h1>
+      <h1>PMB Inventory Manager (v1.0.3) <span id="mode-pill" class="mode-pill hidden"></span></h1>
       <p class="subtitle">Cooler kegs, tap swaps, cost/oz &amp; daily velocity from PourMyBev backups</p>
       <div class="badges">
         <div class="badge">
