@@ -1,0 +1,194 @@
+# Builds the installers and attaches them to a GitHub Release:
+#   Windows  PMBInventoryManager-vNN-PMB-Server-Setup.exe, -Laptop-Setup.exe   (Inno Setup, on Windows)
+#   Linux    PMBInventoryManager-vNN-Linux.run                                  (self-installing)
+#   Kits     the same as zip / tar.gz (tools/build_kits.py), as a fallback
+# The Windows job also installs both Setup.exe files silently on GitHub's Windows machine,
+# checks the page answers and the tasks exist, updates, and uninstalls.
+#  - By hand only (installed computers update themselves, so a kit is needed only for a new computer or when the
+#    launchers, tasks, installers, Python packages or icon change): Actions -> Build installation kits -> Run workflow.
+#    Creates the Release vNN as a draft; the Windows job publishes it after its tests. A published Release
+#    is never changed: raise the version for a new one.
+#  Installed computers (v50+) update themselves from the public releases repository
+#  (tools/publish_release.py); these installers are for new computers.
+name: Build installation kits
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Also attach them to the Release for this version"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  kits:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check the program starts
+        run: python beer_manager.py --help > /dev/null
+      - name: Build the kits and the Linux .run
+        id: build
+        run: |
+          python tools/build_kits.py
+          V=$(sed -n 's/^APP_VERSION *= *"\([^"]*\)".*/\1/p' beer_manager.py | head -1)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "$V" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match APP_VERSION $V in beer_manager.py"
+            exit 1
+          fi
+      - name: Test the Linux .run (no questions, fake home)
+        run: |
+          H=$(mktemp -d); mkdir -p "$H/PMB Backups"
+          HOME=$H PIM_NONINTERACTIVE=1 ./dist/PMBInventoryManager-*-Linux.run
+          test -x "$H/.local/bin/pmb-inventory-manager"
+          test -f "$H/.local/share/pmb-inventory-manager/app/beer_manager.py"
+      # No artifacts (their storage quota filled up on Nov 27): each job uploads its files straight to the Release.
+      # A new Release stays a draft (only you see it) until the Windows job has tested the Setup.exe files.
+      - name: Put the kits on the Release
+        if: github.ref_type == 'tag' || inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          V: ${{ steps.build.outputs.version }}
+        run: |
+          ls -l dist
+          notes="PMB Inventory Manager $V. Download the one for your computer:
+          - PMB-Server-Setup.exe: the PMB computer (install, switch-over, update)
+          - Laptop-Setup.exe: a Windows laptop or office computer (a copy of last night's data)
+          - Linux.run: a Linux computer (a copy of last night's data)
+          - Demo-Data.zip: a year of made-up data to try it with, no PourMyBev system needed (README.txt inside)
+          The other .zip / .tar.gz kits hold the same installers, for when the .exe/.run can't be used.
+          Before v1.0.2 this program was called Keg Inventory Manager; the v1.0.2+ installers move an older install over.
+          Windows shows \"Windows protected your PC\" once (the installers are not signed): More info -> Run anyway.
+          Steps: INSTALL.md, or the user guide (Getting Started -> Installing PMB Inventory Manager). Changes: CHANGELOG.md."
+          if [ "$(gh release view "$V" --json isDraft -q .isDraft 2>/dev/null)" = "false" ]; then
+            echo "::error::Release $V is already published and is never changed by a build - raise the version for a new release."
+            exit 1
+          fi
+          gh release view "$V" > /dev/null 2>&1 || gh release create "$V" --draft --title "PMB Inventory Manager $V" --notes "$notes" --target "$GITHUB_SHA"
+          gh release edit "$V" --notes "$notes" || echo "::warning::could not update the release notes (GitHub error); the files are still uploaded"
+          for f in dist/*; do            # one file at a time, retried: GitHub sometimes answers 500
+            for try in 1 2 3 4 5; do
+              gh release upload "$V" "$f" --clobber && break
+              [ "$try" = 5 ] && exit 1
+              sleep $((try * 20))
+            done
+          done
+
+  windows:
+    runs-on: windows-latest
+    needs: kits
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup not found" }
+          "ISCC=$iscc" >> $env:GITHUB_ENV
+      - name: Build the Setup.exe files
+        shell: pwsh
+        run: |
+          $v = "${{ needs.kits.outputs.version }}"
+          & $env:ISCC /Q "/DAppVersion=$v" "/DSrc=$pwd" "/DOutDir=$pwd\dist" installers\windows-server\PMBInventoryManager-Server.iss
+          if ($LASTEXITCODE) { throw "server build failed" }
+          & $env:ISCC /Q "/DAppVersion=$v" "/DSrc=$pwd" "/DOutDir=$pwd\dist" installers\windows-client\PMBInventoryManager-Laptop.iss
+          if ($LASTEXITCODE) { throw "laptop build failed" }
+          Get-ChildItem dist
+      - name: Test the PMB Server Setup.exe (install, update, uninstall)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = "${{ needs.kits.outputs.version }}"
+          $t = 'C:\pim test'   # folder names with spaces, like the real ones
+          New-Item -ItemType Directory -Force "$t\pmb backups", "$t\data dir", "$t\copies" | Out-Null
+          $setup = "dist\PMBInventoryManager-$v-PMB-Server-Setup.exe"
+          function Run-Setup([string[]]$extra) {
+            $a = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$t\setup.log`"", "/DATADIR=`"$t\data dir`"",
+                   "/PMBBACKUPS=`"$t\pmb backups`"", "/BACKUPTO=`"$t\copies`"", "/RUNUSER=$env:USERNAME") + $extra
+            $p = Start-Process -FilePath $setup -ArgumentList $a -PassThru
+            $done = $p.WaitForExit(900000)
+            Get-Content 'C:\pmb_inventory_manager\install_log.txt' -ErrorAction SilentlyContinue
+            if (-not $done) {
+              Get-Content "$t\setup.log" -ErrorAction SilentlyContinue
+              Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'powershell|python|setup|winget|pip' } | Format-Table ProcessId, ParentProcessId, Name, CommandLine -AutoSize -Wrap
+              throw 'Setup did not finish within 15 minutes'
+            }
+            if ($p.ExitCode) { Get-Content "$t\setup.log"; throw "Setup exit code $($p.ExitCode)" }
+            if (Select-String -Path 'C:\pmb_inventory_manager\install_log.txt' -Pattern 'STOPPED:' -Quiet) { throw 'installer STOPPED' }
+          }
+          function Test-Page {
+            for ($i = 0; $i -lt 30; $i++) {
+              try { Invoke-WebRequest http://localhost:8586/ -UseBasicParsing -TimeoutSec 3 | Out-Null; return }
+              catch { if ($_.Exception.Response.StatusCode.value__ -eq 401) { return } }
+              Start-Sleep 2
+            }
+            Get-Content "$t\data dir\start_pmb_inventory_manager.log" -ErrorAction SilentlyContinue
+            throw 'page did not answer'
+          }
+          Run-Setup @('/PAGEPASSWORD=ci-test-password')
+          Test-Page
+          foreach ($n in 'PMB Inventory Manager Service', 'PMB Backup to Google Drive') { Get-ScheduledTask -TaskName $n | Format-List TaskName, State, @{n='User';e={$_.Principal.UserId}}, @{n='Logon';e={$_.Principal.LogonType}} }
+          if ((Get-Content "$t\data dir\keg_password.txt") -ne 'ci-test-password') { throw 'password file wrong' }
+          Get-Content 'C:\pmb_inventory_manager\site_settings.cmd'
+          Write-Host '--- update (run Setup again, no password given: keeps the saved one)'
+          Run-Setup @()
+          Test-Page
+          if ((Get-Content "$t\data dir\keg_password.txt") -ne 'ci-test-password') { throw 'password changed on update' }
+          Write-Host '--- uninstall'
+          $u = Start-Process 'C:\pmb_inventory_manager\unins000.exe' -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -PassThru
+          $null = $u.WaitForExit(300000)
+          for ($i = 0; $i -lt 30 -and (Test-Path 'C:\pmb_inventory_manager\beer_manager.py'); $i++) { Start-Sleep 2 }
+          if (Get-ScheduledTask -TaskName 'PMB Inventory Manager Service' -ErrorAction SilentlyContinue) { throw 'task still there after uninstall' }
+          if (-not (Test-Path "$t\data dir\master_beer.sqlite3")) { throw 'uninstall removed the database' }
+          Write-Host 'PMB Server Setup: install, update and uninstall OK'
+      - name: Test the Laptop Setup.exe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = "${{ needs.kits.outputs.version }}"
+          $drive = 'C:\pimtest\drive\PMB Backups'
+          New-Item -ItemType Directory -Force $drive | Out-Null
+          Set-Content "$drive\master_beer-backup-2026-01-01.sqlite3" 'not a real database'
+          $p = Start-Process "dist\PMBInventoryManager-$v-Laptop-Setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', "/DRIVEBACKUPS=`"$drive`"", '/LOG=C:\pimtest\laptop.log' -PassThru
+          if (-not $p.WaitForExit(900000)) { Get-Content 'C:\pimtest\laptop.log'; Get-Content "$env:LOCALAPPDATA\PMBInventoryManager\install_log.txt"; throw 'Laptop Setup did not finish' }
+          $home_ = "$env:LOCALAPPDATA\PMBInventoryManager"
+          Get-Content "$home_\install_log.txt"
+          if ($p.ExitCode) { throw "Setup exit code $($p.ExitCode)" }
+          Get-Content "$home_\client_settings.cmd"
+          if (-not (Select-String "$home_\client_settings.cmd" -Pattern ([regex]::Escape($drive)) -Quiet)) { throw 'folder not saved' }
+          if (-not (Test-Path "$home_\app\beer_manager.py")) { throw 'program missing' }
+          if (-not (Test-Path ([Environment]::GetFolderPath('Desktop') + '\PMB Inventory Manager (copy).lnk'))) { throw 'no Desktop icon' }
+          Write-Host 'Laptop Setup: OK'
+      - name: Put the Setup.exe files on the Release and publish it
+        if: github.ref_type == 'tag' || inputs.release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $v = "${{ needs.kits.outputs.version }}"
+          foreach ($f in Get-ChildItem dist\*.exe) {
+            for ($try = 1; $try -le 5; $try++) {       # GitHub sometimes answers 500
+              gh release upload $v $f.FullName --clobber
+              if ($LASTEXITCODE -eq 0) { break }
+              if ($try -eq 5) { throw "could not upload $($f.Name)" }
+              Start-Sleep ($try * 20)
+            }
+          }
+          gh release edit $v --draft=false
+          if ($LASTEXITCODE) { throw 'could not publish the release' }

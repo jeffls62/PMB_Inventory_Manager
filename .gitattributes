@@ -1,0 +1,9 @@
+# Windows batch files need CRLF line endings
+*.bat text eol=crlf
+# Task Scheduler exports are UTF-16: keep them byte-for-byte
+*.xml binary
+*.pdf binary
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.ico binary
+*.png binary

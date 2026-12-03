@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="steel" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#6b7280"/>
+      <stop offset="0.22" stop-color="#d1d5db"/>
+      <stop offset="0.42" stop-color="#f9fafb"/>
+      <stop offset="0.7" stop-color="#9ca3af"/>
+      <stop offset="1" stop-color="#4b5563"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#4b5563"/>
+      <stop offset="0.35" stop-color="#e5e7eb"/>
+      <stop offset="1" stop-color="#374151"/>
+    </linearGradient>
+  </defs>
+  <!-- coupler / spear on top -->
+  <rect x="110" y="6" width="36" height="20" rx="4" fill="#d97706" stroke="#1f2937" stroke-width="5"/>
+  <!-- top chime with two handle holes -->
+  <rect x="46" y="22" width="164" height="44" rx="12" fill="url(#steel)" stroke="#1f2937" stroke-width="7"/>
+  <rect x="66" y="34" width="40" height="16" rx="8" fill="#1f2937"/>
+  <rect x="150" y="34" width="40" height="16" rx="8" fill="#1f2937"/>
+  <!-- body -->
+  <path d="M52 62 H204 Q216 140 204 218 H52 Q40 140 52 62 Z" fill="url(#steel)" stroke="#1f2937" stroke-width="7" stroke-linejoin="round"/>
+  <!-- two rolling rings -->
+  <rect x="38" y="104" width="180" height="18" rx="9" fill="url(#ring)" stroke="#1f2937" stroke-width="6"/>
+  <rect x="38" y="158" width="180" height="18" rx="9" fill="url(#ring)" stroke="#1f2937" stroke-width="6"/>
+  <!-- bottom chime -->
+  <rect x="46" y="212" width="164" height="36" rx="12" fill="url(#steel)" stroke="#1f2937" stroke-width="7"/>
+</svg>

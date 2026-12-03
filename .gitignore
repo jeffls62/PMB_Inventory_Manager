@@ -1,0 +1,32 @@
+# --- Never commit data, secrets or generated files ---
+# Databases and backup copies (sales, card and cost data)
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.partial
+*.db
+*.zip
+PMB Backups/
+# Secrets
+keg_password.txt
+service_account.json
+*.env
+# Generated
+*.log
+csv_exports/
+EOM_*/
+*.xlsx
+*.csv
+__pycache__/
+*.pyc
+# Editors / OS
+.DS_Store
+Thumbs.db
+
+# Installer output and per-computer settings
+dist/
+site_settings.cmd
+client_settings.cmd
+build/
+
+# Demo data (demo/make_pmb_backups.py, demo/build_demo_db.py)
+demo-data/
