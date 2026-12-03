@@ -2,7 +2,7 @@
 
 Keg-level cost, inventory and profit tracking for a self-pour tap wall run by the **PourMyBev (PMB)** system.
 
-**[What's new in PMB Inventory Manager](https://claude.ai/artifact/LtW6enRxcr8WmjzC5uCQYn)**: each release's changes, which file to download, and the demo data.
+**[What's new in PMB Inventory Manager](WHATS-NEW.md)**: each release's changes, which file to download, and the demo data.
 
 PMB Inventory Manager reads PourMyBev's nightly backups (every pour, the product list, what is on each tap). It combines them with what you enter: keg deliveries and their costs, bottles, swaps, credits and corrections. Everything shows in a web page:
 
@@ -34,7 +34,7 @@ To run it as the live system on the PMB computer, with a nightly import, daily d
 | I want to… | Read |
 | --- | --- |
 | Learn to use it: receiving kegs, swaps, reports, Month-End, working away from the venue | [The User Guide (PDF)](docs/PMB_Inventory_Manager_Guide.pdf) |
-| See what's new and which file to download | [What's New page](https://claude.ai/artifact/LtW6enRxcr8WmjzC5uCQYn) |
+| See what's new and which file to download | [WHATS-NEW.md](WHATS-NEW.md) |
 | Try it without a PourMyBev system: a year of made-up data | `…-Demo-Data.zip` on each [release](../../releases), or make it yourself: [demo/README.md](demo/README.md) |
 | Install it on the PMB computer or a Windows, macOS or Linux laptop | [INSTALL.md](INSTALL.md) |
 | See what changed in each version | [CHANGELOG.md](CHANGELOG.md) |
@@ -53,6 +53,7 @@ To run it as the live system on the PMB computer, with a nightly import, daily d
 | `windows/tasks/*.xml` | The two Task Scheduler tasks, for installing by hand (the server installer creates them itself). |
 | `windows/start_laptop_copy.bat`, `mac/start_laptop_copy.sh` | Laptop: open a copy of the newest daily database backup from a synced cloud folder. |
 | `installers/` | `windows-server` (PMB computer) and `windows-client` (Windows laptop): an Inno Setup script (`.iss`) and the PowerShell installer it runs. `linux`: `install.sh` and the `.run` header. |
+| `WHATS-NEW.md` | What's new in each release and which file to download. |
 | `docs/PMB_Inventory_Manager_Guide.pdf`, `.docx` | The user guide, opened by the page's **Help / Guide** button. |
 | `docs/user-guide/` | Rebuilds the guide from made-up demo data (`python3 docs/user-guide/make_guide.py`; see its README). |
 | `demo/` | Made-up demo data: fake PourMyBev backups and delivery invoices, and a demo database built from them (see its README). |

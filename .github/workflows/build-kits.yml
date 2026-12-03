@@ -68,7 +68,7 @@ jobs:
           - Demo-Data.zip: a year of made-up data to try it with, no PourMyBev system needed (README.txt inside)
           The other .zip / .tar.gz kits hold the same installers, for when the .exe/.run can't be used.
           Windows shows \"Windows protected your PC\" once (the installers are not signed): More info -> Run anyway.
-          Steps: INSTALL.md, or the user guide (Getting Started -> Installing PMB Inventory Manager). Changes: CHANGELOG.md."
+          Steps: INSTALL.md, or the user guide (Getting Started -> Installing PMB Inventory Manager). What's new: WHATS-NEW.md. Changes: CHANGELOG.md."
           if [ "$(gh release view "$V" --json isDraft -q .isDraft 2>/dev/null)" = "false" ]; then
             echo "::error::Release $V is already published and is never changed by a build - raise the version for a new release."
             exit 1
