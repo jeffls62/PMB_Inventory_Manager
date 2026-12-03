@@ -22,7 +22,8 @@ AppVersion={#AppVersion}
 AppVerName=PMB Inventory Manager {#AppVersion} (PMB Server)
 AppPublisher=PMB Inventory Manager
 DefaultDirName=C:\pmb_inventory_manager
-UsePreviousAppDir=no                ; v1.0.2: moves an install from the old C:\keg_inventory_manager
+; v1.0.2: not the previous folder, so an install in the old C:\keg_inventory_manager moves to the new one
+UsePreviousAppDir=no
 DirExistsWarning=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
