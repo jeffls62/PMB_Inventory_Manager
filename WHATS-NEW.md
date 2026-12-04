@@ -18,6 +18,13 @@ Every file is on the [latest release](../../releases/latest).
 
 **Note:** Windows shows "Windows protected your PC" the first time, because the installers are not signed: click **More info**, then **Run anyway**.
 
+## New in 1.0.4
+
+This What's New page. No changes to the program.
+
+- **What's New in the repository.** This page lists what changed in each release and which file to download. The README and each release's notes link to it.
+- **In every install.** The installers and kits put `WHATS-NEW.md` in the program folder, next to `CHANGELOG.md`.
+
 ## New in 1.0.3
 
 Simpler installers. Nothing changes in how kegs, pours or reports are counted.
